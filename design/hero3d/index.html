@@ -1,0 +1,75 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:A;font-weight:400;src:url(amiri-arabic-400-normal.woff2)}@font-face{font-family:A;font-weight:700;src:url(amiri-arabic-700-normal.woff2)}</style>
+<body><script type="module">
+const $=new URLSearchParams(location.search)
+// ---- pages: the opening two pages of a mushaf, drawn on canvas with the real text ----
+await Promise.all([document.fonts.load('400 40px A','بسم'),document.fonts.load('700 40px A','بسم')])
+const clean=t=>t.replace(/\uFEFF/g,'').replace(/ ([\u06D6-\u06DC])/g,'$1').trim(), ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
+const s1=(await (await fetch('s1.json')).json()).data.ayahs.map(a=>clean(a.text)), s2=(await (await fetch('s2.json')).json()).data.ayahs.map(a=>clean(a.text))
+const W=1200,H=1660
+function page(title,foot,head,verses,size,gap){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d')
+  g.fillStyle='#fffcf3';g.fillRect(0,0,W,H)
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)}
+  const gold='#c8962a',green='#0f5a48',deep='#0b3b31'
+  // illuminated frame
+  g.fillStyle=gold;rr(70,70,W-140,H-140,26);g.fill();g.fillStyle=green;rr(80,80,W-160,H-160,20);g.fill()
+  // a running pattern of eight-pointed stars in the green band
+  const star=(x,y,r,f)=>{g.fillStyle=f;for(const a of [0,Math.PI/4]){g.save();g.translate(x,y);g.rotate(a);g.fillRect(-r,-r,2*r,2*r);g.restore()}}
+  const m=118,nx=14,ny=20
+  for(let i=0;i<=nx;i++)for(const y of [m,H-m]){const x=m+(W-2*m)*i/nx;star(x,y,15,gold);star(x,y,7,'#fff3cf')}
+  for(let i=1;i<ny;i++)for(const x of [m,W-m]){const y=m+(H-2*m)*i/ny;star(x,y,15,gold);star(x,y,7,'#fff3cf')}
+  g.fillStyle=gold;rr(156,156,W-312,H-312,16);g.fill();g.fillStyle='#fffcf3';rr(163,163,W-326,H-326,12);g.fill()
+  // title and foot panels
+  const panel=(y,t)=>{g.fillStyle=gold;rr(186,y,W-372,150,75);g.fill();g.fillStyle=green;rr(194,y+8,W-388,134,67);g.fill();star(262,y+75,20,gold);star(W-262,y+75,20,gold);g.fillStyle='#fff3cf';g.font='700 72px A';g.textAlign='center';g.textBaseline='alphabetic';g.direction='rtl';g.fillText(t,W/2,y+100)}
+  panel(192,title);panel(H-342,foot)
+  // text, centred line by line
+  g.fillStyle='#1b1510';g.direction='rtl';g.textAlign='center'
+  const max=W-410;let words=verses.flatMap(([n,t])=>{const a=t.split(' ');a.push(a.pop()+' \u06DD'+ar(n));return a});const lines=[];let line=''
+  g.font=`700 ${size}px A`
+  for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>max&&line){lines.push(line);line=w}else line=t}lines.push(line)
+  const all=head?[head,...lines]:lines, top=372, bottom=H-372, step=Math.min(gap,(bottom-top)/all.length), y0=(top+bottom)/2-step*(all.length-1)/2+size*.33
+  all.forEach((t,i)=>{g.fillStyle=head&&i===0?green:'#1b1510';g.fillText(t,W/2,y0+i*step)})
+  // paper: the gutter side is a little darker, done in the shader
+  return {c,lines:all}
+}
+const right=page('سُورَةُ الْفَاتِحَةِ','مَكِّيَّة',null,s1.map((t,i)=>[i+1,t]),78,132)
+const bism=s1[0]
+const b1=s2[0].replace(bism,'').trim()
+const left=page('سُورَةُ الْبَقَرَةِ','مَدَنِيَّة',bism,[[1,b1],...s2.slice(1,5).map((t,i)=>[i+2,t])],62,112)
+window.lines=[right.lines,left.lines]
+if($.has('pages')){document.body.append(right.c,left.c);window.ready=1}else{
+const W0=+($.get('w')||500),H0=+($.get('h')||440),N0=+($.get('n')||16),t0=performance.now()
+const VS=`#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`
+const cam={CAMAZ:.26,CAMEL:.74,CAMX:0,CAMY:-.02,CAMF:3.05};for(const k in cam)if($.has(k))cam[k]=+$.get(k);const FS=(await (await fetch('scene.glsl?'+Math.random())).text()).replace('uint seed;',Object.entries(cam).map(([k,v])=>'const float '+k+'='+v.toFixed(4)+';').join('')+'uint seed;')
+const OUT=`#version 300 es
+precision highp float;uniform sampler2D acc;uniform float n;out vec4 o;
+void main(){vec4 c=texelFetch(acc,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>0.?c.rgb/c.a:vec3(0);
+ k=k*1.0;k=mix(k,1.-exp(-(k-.8)*5.)*.2,step(.8,k));k=k; // soft shoulder near white
+ k=pow(clamp(k,0.,1.),vec3(1./2.2));float l=dot(k,vec3(.3,.6,.1));k=mix(vec3(l),k,1.08);o=vec4(clamp(k,0.,1.)*c.a,c.a);}`
+let gl;const prog=(f)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
+async function pass(w,h,N,mode){const cv=document.createElement('canvas');cv.width=w;cv.height=h
+gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:false});gl.getExtension('EXT_color_buffer_float')
+const P=prog(FS),Q=prog(OUT)
+const tex=(c)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
+const T=[tex(right.c),tex(left.c)]
+const at=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,at);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST)
+const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,at,0)
+if(!gl.getExtension('EXT_float_blend'))throw new Error('no float blend')
+gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.enable(gl.SCISSOR_TEST)
+gl.useProgram(P);const u=n=>gl.getUniformLocation(P,n);gl.uniform2f(u('R'),w,h);gl.uniform1i(u('MODE'),mode);gl.uniform1i(u('pageR'),0);gl.uniform1i(u('pageL'),1);T.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)})
+const B=200;let done=0;for(let f=0;f<N;f++){gl.uniform1i(u('F'),f);for(let y=0;y<h;y+=B)for(let x=0;x<w;x+=B){gl.scissor(x,y,B,B);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();if(++done%6===0)await new Promise(r=>setTimeout(r,0))}window.progress=f+1}
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(Q);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,at);gl.uniform1i(gl.getUniformLocation(Q,'acc'),2);gl.uniform1f(gl.getUniformLocation(Q,'n'),N);gl.drawArrays(gl.TRIANGLES,0,3)
+
+return cv}
+try{
+const object=await pass(W0,H0,N0,0), shade=await pass(Math.round(W0/4),Math.round(H0/4),N0*2,1)
+const all=document.createElement('canvas');all.width=W0;all.height=H0;const g=all.getContext('2d');g.imageSmoothingQuality='high'
+const soft=document.createElement('canvas');soft.width=shade.width;soft.height=shade.height;const k=soft.getContext('2d');k.filter='blur(1.6px)';k.drawImage(shade,0,0);k.filter='none';k.globalCompositeOperation='destination-in'
+for(const [x0,y0,x1,y1] of [[0,0,1,0],[0,0,0,1]]){const m=k.createLinearGradient(x0*soft.width,y0*soft.height,x1*soft.width,y1*soft.height);m.addColorStop(0,'transparent');m.addColorStop(.13,'#000');m.addColorStop(.87,'#000');m.addColorStop(1,'transparent');k.fillStyle=m;k.fillRect(0,0,soft.width,soft.height)}
+g.drawImage(soft,0,0,W0,H0);g.drawImage(object,0,0);document.body.append(all)
+window.took=Math.round(performance.now()-t0);window.ready=1
+}catch(e){window.ready=1;window.bad=String(e.message)}
+}
+</script>

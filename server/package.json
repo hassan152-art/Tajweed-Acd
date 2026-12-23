@@ -1,0 +1,19 @@
+{
+  "name": "tajweed-server",
+  "version": "1.0.0",
+  "description": "Tajweed Academy API: Node.js and PostgreSQL",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "seed": "node --env-file-if-exists=.env src/seed.js",
+    "setup": "node scripts/setup-env.js",
+    "use-postgres": "node scripts/use-postgres.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "private": true
+}

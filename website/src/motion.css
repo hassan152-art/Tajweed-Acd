@@ -1,0 +1,231 @@
+/* All movement lives here. Phones and computers set to "reduce motion" get a still page (see the end). */
+
+/* ---------- Hero ---------- */
+.sky { position: absolute; inset: 0; z-index: -1; translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -10px); transition: translate .5s ease-out; mask-image: linear-gradient(90deg, rgb(0 0 0 / .3), rgb(0 0 0 / .3) 45%, #000 62%); }
+.blink { animation: blink 3.6s ease-in-out var(--d) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+.sky svg { width: 100%; height: 100%; fill: #fff; }
+.shoot { position: absolute; top: 12%; left: 18%; width: 150px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); opacity: 0; animation: shoot 9s ease-in 2s infinite; }
+.shoot.two { top: 6%; left: 52%; animation-delay: 6.5s; }
+@keyframes shoot { 0% { opacity: 0; transform: rotate(24deg) translateX(0); } 3% { opacity: 1; } 11%, 100% { opacity: 0; transform: rotate(24deg) translateX(440px); } }
+.lantern { position: absolute; z-index: -1; top: -6px; overflow: visible; width: clamp(34px, 3.6vw, 52px); will-change: transform; transform-origin: 50% 0; animation: swing 5s ease-in-out infinite; }
+.lantern.one { left: 1.5%; }
+@media (max-width: 1380px) { .lantern.one { display: none; } }
+.lantern.two { right: 2.5%; width: clamp(30px, 3.2vw, 44px); animation-duration: 4.2s; animation-delay: -1.5s; }
+.halo { transform-box: fill-box; transform-origin: center; opacity: .25; animation: halo 2.6s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes halo { 50% { opacity: .5; transform: scale(1.25); } }
+.skyline { position: absolute; z-index: -1; left: 0; bottom: -1px; width: 100%; height: clamp(54px, 8.6vw, 124px); fill: var(--cream); animation: skyline 1.4s cubic-bezier(.2, .8, .2, 1) .2s both; }
+@keyframes skyline { from { transform: translateY(100%); } }
+.pagehead .arch { animation: arrive 1s cubic-bezier(.2, .8, .2, 1) .1s both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(30px) scale(.94); } }
+@keyframes up { from { opacity: 0; transform: translateY(26px); } }
+@keyframes fill { from { transform: scaleX(.1); } }
+
+/* Hero text and the cycle: one step at a time, then still */
+.free li { animation: up .7s ease-out calc(1s + var(--i) * .15s) both; }
+@keyframes breathe { 50% { transform: scale(1.12); opacity: .7; } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }
+
+/* Gold buttons catch the light */
+.btn { position: relative; overflow: hidden; transition: background .15s, transform .2s; }
+.btn:hover { transform: translateY(-3px); }
+.btn:active { transform: none; }
+.btn:not(.line)::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .55), transparent); transform: translateX(-120%); animation: sheen 5s ease-in-out 2s infinite; pointer-events: none; }
+.btn.dark::after { opacity: .35; }
+@keyframes sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(300%); } }
+
+/* ---------- Appearing on scroll ---------- */
+[data-r] { opacity: 0; translate: 0 24px; }
+[data-r='in'] { opacity: 1; translate: 0 0; transition: opacity .45s ease-out calc(var(--i, 0) * .06s), translate .5s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * .06s); }
+details[data-r] { translate: 60px 0; }
+details[data-r='in'] { translate: 0 0; }
+
+/* Steps: the number pops, the thread is drawn, a star travels along it */
+.steps li::before { scale: 0; }
+.steps li[data-r='in']::before { scale: 1; transition: scale .45s cubic-bezier(.3, 1.8, .5, 1) calc(.1s + var(--i) * .12s); }
+.steps li:not(:last-child)::after { clip-path: inset(-4px 100% -4px 0); }
+.steps li[data-r='in']:not(:last-child)::after { clip-path: inset(-4px 0 -4px 0); transition: clip-path .5s ease-in-out calc(.2s + var(--i) * .12s); }
+.steps li i { position: absolute; top: 14px; left: 60px; width: 24px; height: 24px; background: var(--gold); clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 81% 97%, 50% 75%, 19% 97%, 30% 60%, 0 38%, 38% 36%); opacity: 0; animation: travel 7s ease-in-out calc(2s + var(--i) * 3s) infinite; }
+@keyframes travel { 0% { left: 56px; opacity: 0; rotate: 0deg; } 5% { opacity: 1; } 38% { opacity: 1; } 43%, 100% { left: calc(100% + var(--gap) - 26px); opacity: 0; rotate: 360deg; } }
+
+/* Cards */
+.course { transition: box-shadow .35s; }
+.tcard, .plan, .outcomes li { transition: box-shadow .35s, translate .35s; }
+.tcard:hover, .plan:hover, .outcomes li:hover { box-shadow: 0 18px 40px -18px rgb(11 59 49 / .35); }
+.course:hover { box-shadow: 0 18px 40px -18px rgb(11 59 49 / .45); }
+.course .pic img, .sidepic img { transition: scale .9s ease-out; }
+.course:hover .pic img, .sidepic:hover img { scale: 1.07; }
+.course .more { transition: text-underline-offset .2s; }
+.course:hover .more { text-underline-offset: 9px; }
+.mods img { transition: scale .9s ease-out; }
+.mods a:hover img { scale: 1.08; }
+.night { position: relative; overflow: hidden; isolation: isolate; }
+
+/* Trial band */
+.trial { position: relative; overflow: hidden; isolation: isolate; }
+.spinstar { position: absolute; z-index: -1; width: 340px; color: #fff; opacity: .38; animation: spin 50s linear infinite; }
+.spinstar.l { left: -120px; top: -130px; }
+.spinstar.r { right: -90px; bottom: -190px; animation-direction: reverse; }
+
+/* Header and progress thread */
+.mark { transition: rotate .8s ease; }
+.brand:hover .mark { rotate: 180deg; }
+@supports (animation-timeline: scroll()) {
+  .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--gold); transform-origin: 0 50%; animation: thread linear both; animation-timeline: scroll(root); }
+  @keyframes thread { from { transform: scaleX(0); } }
+}
+.top nav.open > * { animation: up .4s ease-out both; }
+
+/* Inner pages */
+.pagehead { position: relative; overflow: hidden; isolation: isolate; }
+.n { transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1); }
+summary:hover .n, details[open] .n { rotate: 360deg; }
+details { interpolate-size: allow-keywords; transition: box-shadow .25s; }
+details:hover { box-shadow: 0 10px 30px -18px rgb(11 59 49 / .5); }
+details::details-content { block-size: 0; overflow: clip; transition: block-size .4s ease, content-visibility .4s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+
+/* Names are written from right to left */
+.names li { transition: background .3s, color .3s; }
+.names [data-r] .ar { clip-path: inset(-30% 0 -30% 100%); }
+.names [data-r='in'] .ar { clip-path: inset(-30% -10% -30% -10%); transition: clip-path 1.3s ease-in-out calc(.35s + var(--i) * .12s), color .3s; }
+.names li[data-r='in']:hover { background: #0f5c4a; color: #fff; transition: background .3s, color .3s; }
+.names li:hover .ar { color: var(--gold); }
+.names li:hover span:last-child { color: #d5ebe3; }
+.learn li { transition: padding .25s; }
+
+/* WhatsApp waves now and then */
+.wa svg { animation: ring 5s ease-in-out 2s infinite; }
+@keyframes ring { 0%, 82%, 100% { transform: none; } 86% { transform: rotate(-16deg) scale(1.1); } 90% { transform: rotate(14deg) scale(1.1); } 94% { transform: rotate(-9deg); } }
+
+@media (max-width: 860px) {
+  .lantern.one { width: 32px; }
+}
+@media (max-width: 620px) {
+  .sky { mask-image: linear-gradient(#000 35%, rgb(0 0 0 / .25) 48%); }
+  .pagehead .sky { opacity: .35; }
+  .lantern.one { display: none; }
+  .lantern.two { right: 3%; width: 26px; }
+  details[data-r=''] { translate: 0 30px; }
+  .steps li:not(:last-child)::after { clip-path: inset(0 -4px 100% -4px); }
+  .steps li[data-r='in']:not(:last-child)::after { clip-path: inset(0 -4px 0 -4px); }
+  .steps li i { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  ::details-content { transition: none !important; } /* on its own: a browser that does not know it skips the whole line */
+  [data-r], details[data-r] { opacity: 1; translate: none; }
+  .steps li::before { scale: 1; }
+  .steps li:not(:last-child)::after, .names [data-r] .ar { clip-path: none; }
+  .steps li i, .shoot { display: none; }
+}
+
+/* The small round icons on the page pictures drift a little; the journey circle's icons pop in one after the other */
+@keyframes drift { 50% { translate: 0 var(--lift, -6px); } }
+@media (prefers-reduced-motion: reduce) { .sticker, .headpic .sticker { animation: none; } }
+
+
+/* Movement like the site the user sent (20 Dec 2026): one soft curve that starts quickly and settles slowly */
+:root { --out: cubic-bezier(.16, 1, .3, 1); }
+[data-r=''] { translate: 0 36px; }
+[data-r='in'] { transition: opacity .9s var(--out) calc(var(--i, 0) * .08s), translate 1.1s var(--out) calc(var(--i, 0) * .08s); }
+
+/* Section headings rise out of a thin mask */
+[data-r=''] h2 { clip-path: inset(0 0 100% 0); translate: 0 .5em; }
+[data-r='in'] h2 { clip-path: inset(-.4em -.3em -.5em -.3em); translate: 0 0; transition: clip-path 1.1s var(--out) calc(.1s + var(--i, 0) * .08s), translate 1.1s var(--out) calc(.1s + var(--i, 0) * .08s); }
+
+/* The big heading of an inner page: word after word, tipping up into place */
+.pagehead h1 .wd { display: inline-block; perspective: 700px; }
+.pagehead h1 .wd > span { display: inline-block; transform-origin: 50% 100%; animation: wordin .9s var(--out) calc(.1s + var(--w) * .06s) both; }
+@keyframes wordin { from { opacity: 0; transform: translateY(60%) rotateX(-75deg); } }
+
+/* Pictures open from the bottom and settle from a little closer */
+:is(.course .pic, .sidepic) > span { overflow: hidden; }
+.course[data-r=''] .pic > span, .sidepic[data-r=''] > span { clip-path: inset(100% 0 0 0); }
+.course[data-r='in'] .pic > span, .sidepic[data-r='in'] > span { clip-path: inset(0); transition: clip-path 1.2s var(--out) calc(.15s + var(--i, 0) * .08s); }
+.course[data-r=''] .pic img, .sidepic[data-r=''] img { scale: 1.16; }
+.course[data-r='in'] .pic img, .sidepic[data-r='in'] img { scale: 1; transition: scale 1.6s var(--out) calc(.15s + var(--i, 0) * .08s); }
+
+/* Cards lift and carry a soft light under the pointer; buttons lean towards it (Layout.jsx) */
+:is(.course, .tcard, .plan, .rate, .outcomes li, .whypoints > div) { transition: opacity .9s var(--out) calc(var(--i, 0) * .08s), translate 1.1s var(--out) calc(var(--i, 0) * .08s), transform .5s var(--out), box-shadow .5s var(--out), border-color .3s; }
+.btn { transition: background .2s, transform .35s var(--out), translate .45s var(--out), box-shadow .35s; }
+@media (hover: hover) { .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -14px rgb(11 59 49 / .55); } }
+@media (hover: hover) and (pointer: fine) {
+  :is(.course, .tcard, .plan, .rate, .outcomes li, .whypoints > div):hover { transform: translateY(-6px); box-shadow: 0 26px 46px -26px rgb(11 59 49 / .42); background-image: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 0%), rgb(255 194 14 / .16), transparent 70%); }
+  .course[data-r='in']:hover .pic img, .sidepic[data-r='in']:hover img { scale: 1.07; transition: scale .9s var(--out); }
+  .tmods a:hover { background-image: radial-gradient(220px circle at var(--sx, 50%) var(--sy, 50%), color-mix(in srgb, var(--c) 18%, transparent), transparent 70%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-r] h2, .course .pic > span, .sidepic > span { clip-path: none !important; translate: none !important; }
+  .course .pic img, .sidepic img { scale: 1 !important; }
+}
+
+/* Phones (20 Dec 2026): things move when they are really seen, answer a tap, and the menu unfolds */
+@media (hover: none) {
+  .btn:hover { transform: none; }
+  :is(.btn, .menu, .dropbtn, .pcourse, .arrow, .rvdot, .top nav a):active { transform: scale(.95); transition: transform .12s ease-out; }
+  :is(.course, .tcard, .plan, .tmods a, .outcomes li, .whypoints > div, summary):active { transform: scale(.98); transition: transform .12s ease-out; }
+}
+@media (max-width: 700px) {
+  :is(.course, .tcard, .plan, .outcomes li, .whypoints > div, .tmods a, .journey li, .faq details)[data-r=''] { scale: .94; }
+  :is(.course, .tcard, .plan, .outcomes li, .whypoints > div, .tmods a, .journey li, .faq details)[data-r='in'] { scale: 1; transition: opacity .9s var(--out) calc(var(--i, 0) * .08s), translate 1.1s var(--out) calc(var(--i, 0) * .08s), scale 1.1s var(--out) calc(var(--i, 0) * .08s), transform .45s var(--out), box-shadow .5s var(--out); }
+}
+
+/* The phone menu: the two lines turn into a cross, the menu unfolds and its links come in one after another */
+.menu .bars { display: none; }
+@media (max-width: 1180px) {
+  .menu { display: inline-flex; align-items: center; gap: 10px; }
+  .menu .bars { position: relative; display: block; width: 18px; height: 12px; }
+  .menu .bars i { position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: translate .45s var(--out), rotate .45s var(--out); }
+  .menu .bars i:first-child { top: 1px; }
+  .menu .bars i:last-child { bottom: 1px; }
+  .menu[aria-expanded='true'] .bars i:first-child { translate: 0 4px; rotate: 45deg; }
+  .menu[aria-expanded='true'] .bars i:last-child { translate: 0 -4px; rotate: -45deg; }
+  .top nav.open { animation: navin .6s var(--out) backwards; }
+  @keyframes navin { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  .top nav.open > * { animation: menuitem .7s var(--out) backwards; }
+  .top nav.open > :nth-child(2) { animation-delay: .04s; }
+  .top nav.open > :nth-child(3) { animation-delay: .08s; }
+  .top nav.open > :nth-child(4) { animation-delay: .12s; }
+  .top nav.open > :nth-child(5) { animation-delay: .16s; }
+  .top nav.open > :nth-child(6) { animation-delay: .2s; }
+  .top nav.open > :nth-child(n+7) { animation-delay: .24s; }
+  .drop.open .panel li { animation: menuitem .6s var(--out) backwards; }
+  .drop.open .panel li:nth-child(2) { animation-delay: .05s; }
+  .drop.open .panel li:nth-child(3) { animation-delay: .1s; }
+  .drop.open .panel li:nth-child(n+4) { animation-delay: .15s; }
+}
+@media (max-width: 350px) { .menu { gap: 7px; } }
+@keyframes menuitem { from { opacity: 0; translate: 0 14px; } }
+
+/* An opened question: its answer slides in under it */
+details[open] > :not(summary) { animation: menuitem .55s var(--out) backwards; }
+
+/* A review that comes to the front: its words come in one after another */
+.rvslide:not([inert]) .rvwords > * { animation: menuitem .8s var(--out) backwards; }
+.rvslide:not([inert]) .rvwords > :nth-child(2) { animation-delay: .07s; }
+.rvslide:not([inert]) .rvwords > :nth-child(n+3) { animation-delay: .14s; }
+
+/* The gold reading line where the browser cannot draw it by itself (Layout.jsx) */
+@supports not (animation-timeline: scroll()) {
+  .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--gold); transform-origin: 0 50%; transform: scaleX(var(--read, 0)); }
+}
+
+/* Client videos, 20 Dec 2026: on the pricing page and at the top of the home page everything is simply there,
+   nothing moves by itself (only the lessons on the small screens play, as the client asked) */
+.still *, .still ::before, .still ::after { animation: none !important; }
+.still [data-r] { opacity: 1; translate: none; }
+.still .steps li::before { scale: 1; }
+.still .steps li:not(:last-child)::after { clip-path: none; }
+.still .steps li i { display: none; }
+.still [data-r] :is(h2, img), .still [data-r] .pic > span, .still .sidepic > span { clip-path: none !important; translate: none !important; scale: 1 !important; transition: none !important; }
+.still .btn { translate: none !important; }
+.still [data-r] { scale: none !important; }
+/* Questions rise like everything else; coming in from the side pushed the page sideways on tablets */
+details[data-r=''] { translate: 0 30px; }
+@media (prefers-reduced-motion: reduce) { [data-r] { scale: none !important; } }

@@ -1,0 +1,24 @@
+# Passwords and keys
+.env
+.env.*
+!.env.example
+
+# The local database and uploaded files (families' details)
+.data/
+uploads/
+
+# Made by a build or an install
+node_modules/
+dist/
+dist-demo/
+dist-preview/
+online/out/
+.vercel/
+/Tajweed-demo.html
+
+# This computer's own settings
+.claude/
+
+# The client's documents and the change lists sent to the client: kept out, because this repository is public
+*.pdf
+*.docx
